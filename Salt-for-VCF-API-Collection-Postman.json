@@ -1,0 +1,4451 @@
+{
+  "info": {
+    "name": "Salt-for-VCF-API-Collection",
+    "description": null,
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "SDDC-M",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"sddcm\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"sddc-manager-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (SDDCM)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"SDDC Manager\",\n    \"desc\": \"SDDC Manager\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:sddcm\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  sddc_manager:\\n    ntp:\\n      metadata:\\n        configuration_id: '1601'\\n        configuration_title: 'SDDC Manager components must use an authoritative time source [NTP]'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n        is_local: true\\n    dns:\\n      metadata:\\n        configuration_id: '1271'\\n        configuration_title: 'For systems using DNS resolution, at least two name servers must be configured.'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n        is_local: true\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/sddc_manager.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/sddc_manager.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nsddc_manager_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"sddc_manager\\\"\",\n    \"path\": \"/sddc_manager_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sddc_manager_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"sddc_manager_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"sddc_manager_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "vCenter",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"vcenter\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"vc-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (VCENTER)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"vCenter\",\n    \"desc\": \"vCenter\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:vcenter\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  vcenter:\\n    dns:\\n      metadata:\\n        configuration_id: '1271'\\n        configuration_title: 'DNS should be configured to a global value that is enforced by vCenter.'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n    ntp:\\n      metadata:\\n        configuration_id: '1246'\\n        configuration_title: 'The system must configure NTP time synchronization.'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/vcenter.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/vcenter.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nvcenter_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"vcenter\\\"\",\n    \"path\": \"/vcenter_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"vcenter_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vcenter_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vcenter_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "VM",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"vm\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"vm-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (VM)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"VM\",\n    \"desc\": \"Virtual Machine\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:vcenter\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  vm:\\n    vm_migrate_encryption:\\n      metadata:\\n        configuration_id: '1234'\\n        configuration_title: 'Encryption must be enabled for vMotion on the virtual machine.'\\n      value:\\n        ignore_disconnected: false\\n        ignore_fully_encrypted: false\\n        migrate_encryption_policy: 'required'\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/vm.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/vm.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nvm_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"vm\\\"\\n    - ids: [\\\"vm-101\\\", \\\"vm-102\\\"]\",\n    \"path\": \"/vm_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"vm_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vm_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vm_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12.Upload SLS file (one VM target)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"update_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set ids = pillar.get('ids', []) %}\\n\\n{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/vm.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nvm_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"vm\\\"\\n    - ids: {{ ids }}\",\n    \"path\": \"/one_vm_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "13. Target one VM in a vCenter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"{{MINION_UUID}}\",\n        \"tgt_type\": \"list\"\n      }\n    },\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"one_vm_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\",\n        \"pillar\": {\n          \"ids\": [\n            \"{{VM_ID}}\"\n          ]\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ESXi",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"vcenter\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (ESXI)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"ESXi\",\n    \"desc\": \"ESXi Host\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:vcenter\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  esxi:\\n    ntp_config:\\n      metadata:\\n        configuration_id: '147'\\n        configuration_title: 'ESXi host must configure NTP time synchronization.'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n    rbac_config:\\n      metadata:\\n        configuration_id: '185'\\n        configuration_title: 'The ESXi host RBAC posture must meet organizational requirements: lockdown mode enabled, DCUI access restricted, and AD authentication configured.'\\n      value:\\n        lockdown_mode: 'NORMAL'\\n        ad_auth_enabled: true\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/esxi.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/esxi.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nesxi_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"esxi\\\"\",\n    \"path\": \"/esxi_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"esxi_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"esxi_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"esxi_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "NSX",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"nsxm\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"nsx-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (NSXT_MANAGER)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"NSX-T Manager\",\n    \"desc\": \"NSX-T Manager\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:nsxm\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  nsxt_manager:\\n    dns:\\n      metadata:\\n        configuration_id: '2403'\\n        configuration_title: 'DNS should be configured to a global value.'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n    ntp:\\n      metadata:\\n        configuration_id: '1401'\\n        configuration_title: 'Configure NTP servers for NSX-T Manager nodes'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/nsxt_manager.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/nsxt_manager.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nnsxt_manager_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"nsxt_manager\\\"\",\n    \"path\": \"/nsxt_manager_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"nsxt_manager_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"nsxt_manager_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"nsxt_manager_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "vROPs",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"ops\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"vcf-ops-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (VROPS)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"VCF Operations\",\n    \"desc\": \"VCF Operations (vROPS)\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:ops\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  vrops:\\n    ntp:\\n      metadata:\\n        configuration_id: '4300'\\n        configuration_title: 'The system must configure NTP time synchronization.'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n    fips_mode:\\n      metadata:\\n        configuration_id: '3407'\\n        configuration_title: 'The system must enable FIPS 140-2 cryptographic mode on VCF Operations (vROPS).'\\n      value:\\n        enabled: true\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/vrops.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/vrops.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nvrops_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"vrops\\\"\",\n    \"path\": \"/vrops_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"vrops_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vrops_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vrops_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "VMSP",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"vmsp\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (VMSP)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"VMSP\",\n    \"desc\": \"VMSP\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:vmsp\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  vmsp:\\n    dns:\\n      metadata:\\n        configuration_id: '4000'\\n        configuration_title: 'DNS should be configured to a global value that is enforced by VMSP'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n    ntp:\\n      metadata:\\n        configuration_id: '4001'\\n        configuration_title: 'The system must configure NTP time synchronization.'\\n      value:\\n        servers:\\n          - '{{NTP_SERVER}}'\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/vmsp.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/vmsp.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nvmsp_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"vmsp\\\"\",\n    \"path\": \"/vmsp_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"vmsp_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vmsp_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"vmsp_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LS",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"ls\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"ls-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (LS)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"License Server\",\n    \"desc\": \"License Server\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:ls\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  ls:\\n    dns:\\n      metadata:\\n        configuration_id: '3900'\\n        configuration_title: 'License Server must be configured with approved DNS server addresses.'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n    fips:\\n      metadata:\\n        configuration_id: '3906'\\n        configuration_title: 'License Server must operate in FIPS 140-2 cryptographic mode.'\\n      value:\\n        enabled: true\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/ls.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/ls.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\nls_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"ls\\\"\",\n    \"path\": \"/ls_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"ls_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"ls_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"ls_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP",
+      "item": [
+        {
+          "name": "01.1. Minions by resource kind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_kind\": \"cp\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.2. Minions by resource name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"minions\",\n  \"method\": \"get_minion_details\",\n  \"kwarg\": {\n    \"grains\": {\n      \"vcfops_resource_name\": \"cp-01.rainpole.local\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.3 Create Target Group (CP)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"save_target_group\",\n  \"kwarg\": {\n    \"name\": \"Cloud Proxy\",\n    \"desc\": \"Cloud Proxy\",\n    \"tgt\": {\n      \"*\": {\n        \"tgt\": \"vcfops_resource_kind:cp\",\n        \"tgt_type\": \"grain\"\n      }\n    },\n    \"pillar_uuids\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"TGT_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.4 Get Minions in target group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"tgt\",\n  \"method\": \"get_target_group_minions\",\n  \"kwarg\": {\n    \"tgt_uuid\": \"{{TGT_UUID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.Upload Jinja file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% load_yaml as global %}\\ncompliance_config:\\n  cp:\\n    fips_mode:\\n      metadata:\\n        configuration_id: '4802'\\n        configuration_title: 'The system must enable FIPS 140-2 cryptographic mode on Cloud Proxy.'\\n      value:\\n        enabled: true\\n    dns_config:\\n      metadata:\\n        configuration_id: '4800'\\n        configuration_title: 'Cloud Proxy must be configured to use approved DNS servers.'\\n      value:\\n        servers:\\n          - '{{DNS_SERVER}}'\\n{% endload %}\",\n    \"path\": \"/vcf_compliance_control_salt/conf/cp.jinja\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.Upload SLS file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"fs\",\n  \"method\": \"save_file\",\n  \"kwarg\": {\n    \"contents\": \"{% set compliance_config = \\\"compliance_config\\\" %}\\n\\n{% from 'vcf_compliance_control_salt/conf/cp.jinja' import global with context %}\\n{% set control_config = global[compliance_config] %}\\n{% set target_control_config = {\\\"compliance_config\\\": control_config} %}\\ncp_controls:\\n  vmware_compliance_control.check_control:\\n    - control_config: {{ target_control_config }}\\n    - product: \\\"cp\\\"\",\n    \"path\": \"/cp_controls.sls\",\n    \"saltenv\": \"sse\",\n    \"content_type\": \"text/x-yaml\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.Save Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"job\",\n  \"method\": \"save_job\",\n  \"kwarg\": {\n    \"name\": \"Run Configuration Assessment\",\n    \"cmd\": \"local\",\n    \"fun\": \"state.apply\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"test\": {\n          \"display_name\": \"Run as Test\",\n          \"input_type\": \"bool\",\n          \"default\": true,\n          \"hidden\": false\n        },\n        \"saltenv\": {\n          \"display_name\": \"Environments\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"sse\",\n          \"key_name\": \"saltenv\"\n        },\n        \"mods\": {\n          \"display_name\": \"States\",\n          \"input_type\": \"string\",\n          \"hidden\": false,\n          \"default\": \"cp_controls\",\n          \"key_name\": \"mods\"\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JOB_UUID\", body.ret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.Run Assessment Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"cp_controls\",\n        \"test\": true,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.Get job status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmds\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07.Get job details (/new event)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"get_cmd_details\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08.Run Remed Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"arg\": {\n      \"arg\": [],\n      \"kwarg\": {\n        \"mods\": \"cp_controls\",\n        \"test\": false,\n        \"saltenv\": \"sse\"\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.ret) {",
+                  "  pm.environment.set(\"JID\", String(body.ret));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.Get job return",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"ret\",\n  \"method\": \"get_returns\",\n  \"kwarg\": {\n    \"jid\": \"{{JID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Save Assessment Schedule",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"schedule\",\n  \"method\": \"save\",\n  \"kwarg\": {\n    \"cmd\": \"local\",\n    \"name\": \"Configuration Assessment Schedule\",\n    \"fun\": \"state.apply\",\n    \"job_uuid\": \"{{JOB_UUID}}\",\n    \"tgt_uuid\": \"{{TGT_UUID}}\",\n    \"enabled\": true,\n    \"schedule\": {\n      \"maxrunning\": 1,\n      \"hours\": 24,\n      \"timezone\": \"UTC\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11. Run manage.up cmd",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{RAAS_URL}}/rpc",
+              "protocol": "",
+              "host": [
+                "{{RAAS_URL}}"
+              ],
+              "path": [
+                "rpc"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resource\": \"cmd\",\n  \"method\": \"route_cmd\",\n  \"kwarg\": {\n    \"cmd\": \"runner\",\n    \"fun\": \"manage.up\",\n    \"masters\": [\n      \"*\"\n    ],\n    \"arg\": {\n      \"arg\": []\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "00. Get VIDB token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept-Encoding",
+            "value": "application/json",
+            "description": "",
+            "disabled": true,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "{{VIDB_URL}}/acs/t/{{VIDB_TENANT}}/token",
+          "protocol": "",
+          "host": [
+            "{{VIDB_URL}}"
+          ],
+          "path": [
+            "acs",
+            "t",
+            "{{VIDB_TENANT}}",
+            "token"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "urn:custom:vcf:params:oauth:grant-type:api-token",
+              "disabled": false,
+              "type": "default",
+              "description": ""
+            },
+            {
+              "key": "api_token",
+              "value": "{{VIDB_API_TOKEN}}",
+              "disabled": false,
+              "type": "default",
+              "description": ""
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body && body.access_token) {",
+              "  pm.environment.set(\"access_token\", body.access_token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "VIDB_URL",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "VIDB_TENANT",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "VIDB_API_TOKEN",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "RAAS_URL",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "TGT_UUID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "DNS_SERVER",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": " target_control_config ",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "JOB_UUID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "JID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "NTP_SERVER",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": " ids ",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "MINION_UUID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "VM_ID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "default"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
